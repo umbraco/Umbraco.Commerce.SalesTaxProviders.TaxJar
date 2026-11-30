@@ -55,6 +55,8 @@ public class TaxJarSalesTaxProviderSdkRequestParityTests
 
         HttpListenerContext context = await accepted.WaitAsync(TimeSpan.FromSeconds(10));
         HttpListenerRequest request = context.Request;
+        using var bodyReader = new MemoryStream();
+        await request.InputStream.CopyToAsync(bodyReader);
         byte[] reply = Encoding.UTF8.GetBytes("""{ "tax": { "amount_to_collect": 0 } }""");
         context.Response.ContentType = "application/json";
         await context.Response.OutputStream.WriteAsync(reply);
@@ -67,14 +69,23 @@ public class TaxJarSalesTaxProviderSdkRequestParityTests
         Assert.Equal("Bearer fake-live-token-0002", request.Headers["Authorization"]);
         Assert.Equal("application/json; charset=utf-8", request.ContentType);
 
-        // Allowed differences. The SDK sent "TaxJar/.NET (<os>; <arch>; <runtime>) taxjar.net/4.0.0", an Accept list
-        // (json and xml types) and "Accept-Encoding: gzip, deflate, br", with a Content-Length. The new request sends
-        // none of those three headers, and the body goes out chunked because JsonContent can't tell its length up front.
-        Assert.Null(request.Headers["User-Agent"]);
-        Assert.Null(request.Headers["Accept"]);
+        // Framing: a Content-Length equal to the body, not chunked, as the SDK sent
+        Assert.Equal(bodyReader.Length, request.ContentLength64);
+        Assert.Equal(request.ContentLength64.ToString(), request.Headers["Content-Length"]);
+        Assert.Null(request.Headers["Transfer-Encoding"]);
+
+        // Headers the SDK didn't send in this form
+        Assert.Equal("application/json", request.Headers["Accept"]);
+        var userAgent = request.Headers["User-Agent"];
+        Assert.NotNull(userAgent);
+        Assert.StartsWith("Umbraco.Commerce.SalesTaxProviders.TaxJar/", userAgent);
+        Assert.DoesNotContain(" ", userAgent);
+
+        // Allowed differences. The SDK sent "TaxJar/.NET (<os>; <arch>; <runtime>) taxjar.net/4.0.0" as its User-Agent,
+        // an Accept list of json and xml types ("application/json, text/json, text/x-json, text/javascript,
+        // application/xml, text/xml") and "Accept-Encoding: gzip, deflate, br". The new request sends its own
+        // User-Agent, only application/json in Accept, and no Accept-Encoding.
         Assert.Null(request.Headers["Accept-Encoding"]);
-        Assert.Equal(-1, request.ContentLength64);
-        Assert.Equal("chunked", request.Headers["Transfer-Encoding"]);
     }
 
     private sealed class RedirectToLocalhost(int port) : DelegatingHandler(new SocketsHttpHandler())
