@@ -178,7 +178,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar
         /// discounts and positive for surcharges, so <c>totalAdjustment</c> (the order line's total price adjustment)
         /// is negated into the discount, and a surcharge is added to the line's price instead.
         /// </summary>
-        private static TaxLineItem BuildLineItem(
+        internal static TaxLineItem BuildLineItem(
             string sku,
             decimal quantity,
             string? productTaxCode,
