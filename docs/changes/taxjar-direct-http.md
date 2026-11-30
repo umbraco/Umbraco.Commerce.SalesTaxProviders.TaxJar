@@ -43,7 +43,7 @@ No settings, screens, stored data or translations change.
 
 ## Tasks
 
-- [ ] Add a test project (`tests/Umbraco.Commerce.SalesTaxProviders.TaxJar.Tests`, xUnit, in
+- [x] Add a test project (`tests/Umbraco.Commerce.SalesTaxProviders.TaxJar.Tests`, xUnit, in
       the solution and run by the pipeline) with tests that pin today's behaviour of
       `BuildLineItem`: whole quantity, fractional quantity, discount, surcharge.
 - [ ] Add `TaxJarModels.cs` and switch `CalculateSalesTaxAsync` to `HttpClient`, keeping the
@@ -75,3 +75,9 @@ Choices made during the build that this file left open. Dated, with who decided.
   missing the six tax fixes that `main` has; check that first.
 
 ## Log
+
+PR: https://github.com/umbraco/Umbraco.Commerce.SalesTaxProviders.TaxJar/pull/12 (draft)
+
+Demo site: none in this repo.
+
+- Task 1: `e5d5071`. 5 tests pass against the current code; four mutations of `BuildLineItem` each made them fail. Review passed. The pipeline still skips tests (`run_tests: skip`); switched on in task 2.
