@@ -4,6 +4,8 @@ using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Reflection;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,6 +38,31 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar
         // constructs the provider by hand; the container always picks the constructor that takes a factory.
         internal static Lazy<IHttpClientFactory> LegacyHttpClientFactory { get; } = new(() =>
             new ServiceCollection().AddHttpClient().BuildServiceProvider().GetRequiredService<IHttpClientFactory>());
+
+        // Same product name and version the package is released under; no machine or OS details
+        internal static ProductInfoHeaderValue UserAgent { get; } = BuildUserAgent();
+
+        private static ProductInfoHeaderValue BuildUserAgent()
+        {
+            const string product = "Umbraco.Commerce.SalesTaxProviders.TaxJar";
+
+            // The informational version can end in "+<commit hash>", which isn't part of the version
+            var version = typeof(TaxJarSalesTaxProvider).Assembly
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion?.Split('+')[0];
+
+            return !string.IsNullOrWhiteSpace(version) && ProductInfoHeaderValue.TryParse($"{product}/{version}", out ProductInfoHeaderValue? withVersion)
+                ? withVersion
+                : new ProductInfoHeaderValue(product, null);
+        }
+
+        // Written to bytes up front so the request carries a Content-Length, as the TaxJar SDK's did, rather than being
+        // sent chunked. JsonContent.Create used JsonSerializerOptions.Web, so the body is unchanged.
+        private static ByteArrayContent BuildJsonContent(TaxJarTaxRequest taxRequest)
+        {
+            var content = new ByteArrayContent(JsonSerializer.SerializeToUtf8Bytes(taxRequest, JsonSerializerOptions.Web));
+            content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
+            return content;
+        }
 
         /// <summary>
         /// How long to wait for TaxJar before giving up. Only changed by tests.
@@ -169,8 +196,10 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar
                 // The request carries its own address and token, so a pooled client is never configured per call
                 using var httpRequest = new HttpRequestMessage(HttpMethod.Post, new Uri($"{apiUrl}/v2/taxes"))
                 {
-                    Content = JsonContent.Create(taxRequest)
+                    Content = BuildJsonContent(taxRequest)
                 };
+                httpRequest.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                httpRequest.Headers.UserAgent.Add(UserAgent);
                 httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
                 using HttpClient client = httpClientFactory.CreateClient();
