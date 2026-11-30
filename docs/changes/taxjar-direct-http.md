@@ -1,0 +1,77 @@
+# Call TaxJar directly, without the TaxJar library
+
+Branch `v18/topic/taxjar-direct-http`, cut from `main`, merging into `hotfix/18.0.2`.
+Source: community pull request #2 (by Bakersbakebread), rebuilt on current `main`. Asked in chat.
+
+## Problem
+
+The package depends on the `TaxJar` NuGet library, which brings in RestSharp. A site that
+uses a newer RestSharp for something else gets a dependency clash and can't install the
+package cleanly. Pull request #2 fixed this by calling TaxJar's web API directly, but it was
+written in March and predates six fixes to the same code, so it can't merge.
+
+## Approach
+
+Replace the one library call (`TaxjarApi.TaxForOrderAsync`) with one `HttpClient` call:
+`POST /v2/taxes` with a bearer token, JSON in and out through `System.Text.Json`, using small
+internal request and response classes. Everything around that call stays as it is on `main`:
+the address and currency checks, the tax class fallback, the line item maths
+(`BuildLineItem`), the 15 second timeout, the result shape and the logging. The client comes
+from `IHttpClientFactory` (`Microsoft.Extensions.Http` is already referenced), which is why
+the public constructor gains a parameter; the old constructor stays, marked obsolete. This
+keeps the contributor's idea and shape, and is smaller than their diff where `main` has
+moved on.
+
+What changes, file by file:
+
+```
+src/Umbraco.Commerce.SalesTaxProviders.TaxJar/
+├── TaxJarSalesTaxProvider.cs    edited: about 60 of 215 lines
+│     constructor                + IHttpClientFactory; old one kept, [Obsolete]
+│     client creation            TaxjarApi          -> HttpClient, bearer token, 15 s timeout
+│     the call                   TaxForOrderAsync   -> PostAsJsonAsync("/v2/taxes")
+│     response                   SDK types          -> internal models, null-safe
+│     IsTimeout                  SDK wrapper check  -> plain timeout / cancellation check
+│     BuildLineItem              returns the internal line item type, same maths
+├── TaxJarModels.cs              new: about 130 lines, internal request and response classes
+└── *.csproj                     - PackageReference TaxJar
+Directory.Packages.props         - PackageVersion TaxJar
+tests/…Tests/                    new project: about 150 lines (none exists today)
+```
+
+No settings, screens, stored data or translations change.
+
+## Tasks
+
+- [ ] Add a test project (`tests/Umbraco.Commerce.SalesTaxProviders.TaxJar.Tests`, xUnit, in
+      the solution and run by the pipeline) with tests that pin today's behaviour of
+      `BuildLineItem`: whole quantity, fractional quantity, discount, surcharge.
+- [ ] Add `TaxJarModels.cs` and switch `CalculateSalesTaxAsync` to `HttpClient`, keeping the
+      15 second timeout, the timeout warning, and all five breakdown lines including
+      `special_district`. Add the `IHttpClientFactory` constructor; keep the old one
+      `[Obsolete("Use the constructor that takes an IHttpClientFactory. Will be removed in v20.0.0")]`,
+      resolving the factory itself. Tests with a stub HTTP handler: the request JSON TaxJar
+      receives, a full response mapped to the result, a response with no `tax`, an error
+      status, and a timeout each giving zero tax with the right log level.
+- [ ] Remove the `TaxJar` package reference and version line. Confirm the built package no
+      longer lists `TaxJar` or `RestSharp` as dependencies, and that `dotnet pack` passes
+      package validation.
+- [ ] Smoke test against the TaxJar sandbox through a real checkout on the demo site, if a
+      sandbox token is available; otherwise say plainly that it wasn't run end to end.
+
+## Out of scope
+
+- Any change to how tax is calculated or what is sent to TaxJar.
+- New settings (a configurable timeout, an API version header).
+- The 17.x and 19 lines. They are ported after this merges.
+
+## Decisions
+
+Choices made during the build that this file left open. Dated, with who decided.
+
+## Follow-ups
+
+- Port to `support/17.x` and `release/19.0.0` once merged. `release/19.0.0` looks to be
+  missing the six tax fixes that `main` has; check that first.
+
+## Log
