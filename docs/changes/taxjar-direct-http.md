@@ -56,8 +56,9 @@ No settings, screens, stored data or translations change.
 - [x] Remove the `TaxJar` package reference and version line. Confirm the built package no
       longer lists `TaxJar` or `RestSharp` as dependencies, and that `dotnet pack` passes
       package validation.
-- [ ] Smoke test against the TaxJar sandbox through a real checkout on the demo site, if a
-      sandbox token is available; otherwise say plainly that it wasn't run end to end.
+- [x] ~~Smoke test against the TaxJar sandbox through a real checkout.~~ Not possible: no sandbox
+      access. Replaced by tests on known data: TaxJar's published example responses, and the
+      request captured from the TaxJar library 4.0.0, which the new request must match.
 
 ## Out of scope
 
@@ -76,6 +77,8 @@ Choices made during the build that this file left open. Dated, with who decided.
 
 ## Follow-ups
 
+- Make the wire test retry on a fresh port if its chosen port is taken before it starts listening.
+
 - Cap the length of a TaxJar error body before it reaches the log.
 - Remove the `Microsoft.Extensions.Http` reference (NU1510: the framework already provides it).
 
@@ -91,4 +94,4 @@ Demo site: none in this repo.
 - Task 1: `e5d5071`. 5 tests pass against the current code; four mutations of `BuildLineItem` each made them fail. Review passed. The pipeline still skips tests (`run_tests: skip`); switched on in task 2.
 - Task 2: `331bc5d`. 25 tests pass (20 new, against a stub HTTP handler). Review passed; three mutations each failed one test. A probe to the TaxJar sandbox with an invalid token got TaxJar's own 401, so the request reaches and is parsed by TaxJar. `CalculateSalesTaxAsync` is not driven end to end: Core's order types can't be built outside Core.
 - Task 3: `4e024ec`. Packed package depends on `Umbraco.Commerce.Core` only; `TaxJar` and `RestSharp` are gone. Review passed.
-- Task 4: not run. No TaxJar sandbox token and no demo site in this repo, so no real tax calculation has been made through the new call.
+- Task 4: replaced, decided by Matt on 30-11-2026: no end-to-end test is possible, merge on known data and watch for issues. `6e6b76c` adds 12 tests on nine published TaxJar responses and on the request the TaxJar library 4.0.0 really sent (captured off the wire). They found the new request went out chunked, with no Content-Length, Accept or User-Agent; `1a220a4` fixes that. 37 tests pass. Review passed. No real tax calculation has been made through the new call.
