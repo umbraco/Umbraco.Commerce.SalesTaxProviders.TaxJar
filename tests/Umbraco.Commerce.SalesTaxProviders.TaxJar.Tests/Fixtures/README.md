@@ -20,6 +20,8 @@ Source: https://developers.taxjar.com/api/reference/ , section "Calculate sales 
 
 Source: https://github.com/taxjar/taxjar.net , tag `v4.0.0` (tag object `1dc5987111b52af256a33f42463268646c6ee98b`, commit `e952305b5eb8c5a697038b6bbb80f94621f69e58`), files under `src/Taxjar.Tests/Fixtures/`, copied byte for byte.
 
+These files are Copyright (c) 2016 TaxJar and used under the MIT License (`LICENSE.txt` in that repository at `v4.0.0`).
+
 | File | Source file |
 | --- | --- |
 | `sdk-taxes-us-special-district.json` | `taxes.json` (New York, NY; `shipping` and `line_items` breakdowns) |
