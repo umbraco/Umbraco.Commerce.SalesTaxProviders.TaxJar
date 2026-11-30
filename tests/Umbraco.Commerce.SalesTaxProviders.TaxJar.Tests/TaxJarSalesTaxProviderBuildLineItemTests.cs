@@ -1,5 +1,3 @@
-using Taxjar;
-
 namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.Tests;
 
 public class TaxJarSalesTaxProviderBuildLineItemTests
@@ -7,7 +5,7 @@ public class TaxJarSalesTaxProviderBuildLineItemTests
     [Fact]
     public void WholeQuantity_IsSentAsIs()
     {
-        TaxLineItem result = TaxJarSalesTaxProvider.BuildLineItem("SKU-1", 3m, "20010", 10m, 0m);
+        TaxJarLineItem result = TaxJarSalesTaxProvider.BuildLineItem("SKU-1", 3m, "20010", 10m, 0m);
 
         Assert.Equal("SKU-1", result.Id);
         Assert.Equal(3, result.Quantity);
@@ -19,7 +17,7 @@ public class TaxJarSalesTaxProviderBuildLineItemTests
     [Fact]
     public void FractionalQuantity_IsSentAsOneUnitPricedAtTheLineTotal()
     {
-        TaxLineItem result = TaxJarSalesTaxProvider.BuildLineItem("SKU-2", 1.5m, "20010", 10m, 0m);
+        TaxJarLineItem result = TaxJarSalesTaxProvider.BuildLineItem("SKU-2", 1.5m, "20010", 10m, 0m);
 
         Assert.Equal("SKU-2", result.Id);
         Assert.Equal(1, result.Quantity);
@@ -31,7 +29,7 @@ public class TaxJarSalesTaxProviderBuildLineItemTests
     [Fact]
     public void Discount_NegativeAdjustmentBecomesPositiveDiscount()
     {
-        TaxLineItem result = TaxJarSalesTaxProvider.BuildLineItem("SKU-3", 2m, "20010", 10m, -4m);
+        TaxJarLineItem result = TaxJarSalesTaxProvider.BuildLineItem("SKU-3", 2m, "20010", 10m, -4m);
 
         Assert.Equal("SKU-3", result.Id);
         Assert.Equal(2, result.Quantity);
@@ -43,7 +41,7 @@ public class TaxJarSalesTaxProviderBuildLineItemTests
     [Fact]
     public void FractionalQuantityWithDiscount_KeepsTheDiscount()
     {
-        TaxLineItem result = TaxJarSalesTaxProvider.BuildLineItem("SKU-4", 1.5m, null, 10m, -3m);
+        TaxJarLineItem result = TaxJarSalesTaxProvider.BuildLineItem("SKU-4", 1.5m, null, 10m, -3m);
 
         Assert.Equal(1, result.Quantity);
         Assert.Null(result.ProductTaxCode);
@@ -54,7 +52,7 @@ public class TaxJarSalesTaxProviderBuildLineItemTests
     [Fact]
     public void Surcharge_IsFoldedIntoThePriceAsOneUnit()
     {
-        TaxLineItem result = TaxJarSalesTaxProvider.BuildLineItem("SKU-5", 2m, "20010", 10m, 5m);
+        TaxJarLineItem result = TaxJarSalesTaxProvider.BuildLineItem("SKU-5", 2m, "20010", 10m, 5m);
 
         Assert.Equal("SKU-5", result.Id);
         Assert.Equal(1, result.Quantity);
