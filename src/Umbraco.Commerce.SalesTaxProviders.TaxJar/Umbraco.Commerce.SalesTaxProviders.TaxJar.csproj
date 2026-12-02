@@ -8,9 +8,12 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="TaxJar" />
       <PackageReference Include="Microsoft.Extensions.Http" />
       <PackageReference Include="Umbraco.Commerce.Core" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <InternalsVisibleTo Include="Umbraco.Commerce.SalesTaxProviders.TaxJar.Tests" />
     </ItemGroup>
 
     <ItemGroup>
