@@ -60,3 +60,6 @@ TaxJar 5.0 SDK types. The port keeps that structure:
 - The `Microsoft.Extensions.Http` reference stays, as on v18 (NU1510 follow-up is shared with v18).
 - No real tax calculation has been made through the new call; the evidence is the same as v18's:
   TaxJar's published responses and the request captured from the TaxJar library.
+- The parity test pins a request captured from TaxJar library 4.0.0, while v19 shipped 5.0.0. Both
+  serialise the same models the same way (same 151 JSON names, same Newtonsoft call; only RestSharp moved),
+  so the 4.0.0 capture is still the right reference.
