@@ -1,0 +1,73 @@
+{
+  "tax": {
+    "order_total_amount": 37.93,
+    "shipping": 7.99,
+    "taxable_amount": 0,
+    "amount_to_collect": 0,
+    "rate": 0,
+    "has_nexus": true,
+    "freight_taxable": false,
+    "tax_source": "destination",
+    "jurisdictions": {
+      "country": "US",
+      "state": "CA",
+      "county": "LOS ANGELES",
+      "city": "LOS ANGELES"
+    },
+    "breakdown": {
+      "city_tax_collectable": 0,
+      "city_tax_rate": 0,
+      "city_taxable_amount": 0,
+      "combined_tax_rate": 0,
+      "county_tax_collectable": 0,
+      "county_tax_rate": 0,
+      "county_taxable_amount": 0,
+      "line_items": [
+        {
+          "city_amount": 0,
+          "city_tax_rate": 0,
+          "city_taxable_amount": 0,
+          "combined_tax_rate": 0,
+          "county_amount": 0,
+          "county_tax_rate": 0,
+          "county_taxable_amount": 0,
+          "id": "1",
+          "special_district_amount": 0,
+          "special_district_taxable_amount": 0,
+          "special_tax_rate": 0,
+          "state_amount": 0,
+          "state_sales_tax_rate": 0,
+          "state_taxable_amount": 0,
+          "tax_collectable": 0,
+          "taxable_amount": 0
+        },
+        {
+          "city_amount": 0,
+          "city_tax_rate": 0,
+          "city_taxable_amount": 0,
+          "combined_tax_rate": 0,
+          "county_amount": 0,
+          "county_tax_rate": 0,
+          "county_taxable_amount": 0,
+          "id": "2",
+          "special_district_amount": 0,
+          "special_district_taxable_amount": 0,
+          "special_tax_rate": 0,
+          "state_amount": 0,
+          "state_sales_tax_rate": 0,
+          "state_taxable_amount": 0,
+          "tax_collectable": 0,
+          "taxable_amount": 0
+        }
+      ],
+      "special_district_tax_collectable": 0,
+      "special_district_taxable_amount": 0,
+      "special_tax_rate": 0,
+      "state_tax_collectable": 0,
+      "state_tax_rate": 0,
+      "state_taxable_amount": 0,
+      "tax_collectable": 0,
+      "taxable_amount": 0
+    }
+  }
+}
