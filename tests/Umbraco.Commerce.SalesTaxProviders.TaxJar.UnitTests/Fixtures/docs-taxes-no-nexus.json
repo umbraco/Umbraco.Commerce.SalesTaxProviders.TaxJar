@@ -1,0 +1,10 @@
+{
+  "tax": {
+    "amount_to_collect": 0,
+    "freight_taxable": false,
+    "has_nexus": false,
+    "rate": 0,
+    "tax_source": null,
+    "taxable_amount": 0
+  }
+}
