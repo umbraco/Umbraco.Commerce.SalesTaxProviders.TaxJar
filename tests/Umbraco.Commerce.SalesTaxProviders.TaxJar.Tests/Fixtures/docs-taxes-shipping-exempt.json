@@ -1,0 +1,55 @@
+{
+  "tax": {
+    "order_total_amount": 16.5,
+    "shipping": 1.5,
+    "taxable_amount": 15,
+    "amount_to_collect": 0.94,
+    "rate": 0.0625,
+    "has_nexus": true,
+    "freight_taxable": false,
+    "tax_source": "destination",
+    "jurisdictions": {
+      "country": "US",
+      "state": "MA",
+      "county": "WORCESTER",
+      "city": "WORCESTER"
+    },
+    "breakdown": {
+      "city_tax_collectable": 0,
+      "city_tax_rate": 0,
+      "city_taxable_amount": 0,
+      "combined_tax_rate": 0.0625,
+      "county_tax_collectable": 0,
+      "county_tax_rate": 0,
+      "county_taxable_amount": 0,
+      "line_items": [
+        {
+          "city_amount": 0,
+          "city_tax_rate": 0,
+          "city_taxable_amount": 0,
+          "combined_tax_rate": 0.0625,
+          "county_amount": 0,
+          "county_tax_rate": 0,
+          "county_taxable_amount": 0,
+          "id": "1",
+          "special_district_amount": 0,
+          "special_district_taxable_amount": 0,
+          "special_tax_rate": 0,
+          "state_amount": 0.94,
+          "state_sales_tax_rate": 0.0625,
+          "state_taxable_amount": 15,
+          "tax_collectable": 0.94,
+          "taxable_amount": 15
+        }
+      ],
+      "special_district_tax_collectable": 0,
+      "special_district_taxable_amount": 0,
+      "special_tax_rate": 0,
+      "state_tax_collectable": 0.94,
+      "state_tax_rate": 0.0625,
+      "state_taxable_amount": 15,
+      "tax_collectable": 0.94,
+      "taxable_amount": 15
+    }
+  }
+}
