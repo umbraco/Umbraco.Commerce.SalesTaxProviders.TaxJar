@@ -8,16 +8,17 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="TaxJar" />
       <PackageReference Include="Microsoft.Extensions.Http" />
       <PackageReference Include="Umbraco.Commerce.Core" />
     </ItemGroup>
 
     <ItemGroup>
-      <InternalsVisibleTo Include="Umbraco.Commerce.SalesTaxProviders.TaxJar.Tests" />
+      <SupportedPlatform Include="browser" />
     </ItemGroup>
 
     <ItemGroup>
-      <SupportedPlatform Include="browser" />
+      <InternalsVisibleTo Include="Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests" />
     </ItemGroup>
 
     <ItemGroup>
