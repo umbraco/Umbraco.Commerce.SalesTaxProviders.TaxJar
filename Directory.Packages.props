@@ -13,6 +13,5 @@
   <ItemGroup>
     <PackageVersion Include="Umbraco.Commerce.Core" Version="[19.0.0, 19.999.999)" />
     <PackageVersion Include="Microsoft.Extensions.Http" Version="[11.0.1, 11.999.999)" />
-    <PackageVersion Include="TaxJar" Version="[5.0.0, 5.999.999)" />
   </ItemGroup>
 </Project>

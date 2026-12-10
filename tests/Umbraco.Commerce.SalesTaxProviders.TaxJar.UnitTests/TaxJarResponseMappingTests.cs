@@ -1,6 +1,5 @@
 using FluentAssertions;
-using Newtonsoft.Json;
-using Taxjar;
+using System.Text.Json;
 using Umbraco.Commerce.Core.SalesTaxProviders;
 
 namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
@@ -60,7 +59,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
         public void MapResponse_Should_Use_Amount_To_Collect_As_The_Tax_Amount()
         {
             // preparation
-            TaxResponseAttributes response = Deserialize();
+            TaxJarTax response = Deserialize();
 
             // execution
             SalesTaxCalculationResult result = TaxJarCalculation.MapResponse(response, _currencyId);
@@ -74,7 +73,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
         public void MapResponse_Should_Map_The_Jurisdictions()
         {
             // preparation
-            TaxResponseAttributes response = Deserialize();
+            TaxJarTax response = Deserialize();
 
             // execution
             SalesTaxCalculationResult result = TaxJarCalculation.MapResponse(response, _currencyId);
@@ -93,7 +92,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
         public void MapResponse_Should_Create_Breakdown_Rows_In_City_County_State_Country_Special_District_Order()
         {
             // preparation
-            TaxResponseAttributes response = Deserialize();
+            TaxJarTax response = Deserialize();
 
             // execution
             SalesTaxCalculationResult result = TaxJarCalculation.MapResponse(response, _currencyId);
@@ -106,7 +105,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
         public void MapResponse_Should_Map_The_Collectable_Tax_Of_Each_Breakdown_Row()
         {
             // preparation
-            TaxResponseAttributes response = Deserialize();
+            TaxJarTax response = Deserialize();
 
             // execution
             SalesTaxCalculationResult result = TaxJarCalculation.MapResponse(response, _currencyId);
@@ -128,7 +127,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
         public void MapResponse_Should_Make_The_Breakdown_Add_Up_To_The_Amount_To_Collect()
         {
             // preparation
-            TaxResponseAttributes response = Deserialize();
+            TaxJarTax response = Deserialize();
 
             // execution
             SalesTaxCalculationResult result = TaxJarCalculation.MapResponse(response, _currencyId);
@@ -137,7 +136,23 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
             result.Breakdown.Sum(x => x.Amount.Value).Should().Be(result.Amount.Value);
         }
 
-        internal static TaxResponseAttributes Deserialize()
-            => JsonConvert.DeserializeObject<TaxResponse>(TaxesResponseJson)!.Tax;
+        [Fact]
+        public void MapResponse_Should_Give_Empty_Jurisdictions_And_Zero_Breakdown_When_TaxJar_Sends_Neither()
+        {
+            // preparation
+            TaxJarTax response = new() { AmountToCollect = 2.5m };
+
+            // execution
+            SalesTaxCalculationResult result = TaxJarCalculation.MapResponse(response, _currencyId);
+
+            // asserts
+            result.Amount.Value.Should().Be(2.5m);
+            result.Jurisdictions.Values.Should().OnlyContain(x => x == string.Empty);
+            result.Breakdown.Select(x => x.Jurisdiction).Should().Equal("city", "county", "state", "country", "special_district");
+            result.Breakdown.Should().OnlyContain(x => x.Amount.Value == 0m);
+        }
+
+        internal static TaxJarTax Deserialize()
+            => JsonSerializer.Deserialize<TaxJarTaxResponse>(TaxesResponseJson)!.Tax!;
     }
 }

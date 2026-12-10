@@ -1,7 +1,5 @@
 using FluentAssertions;
-using Taxjar;
 using Umbraco.Commerce.Core.Models;
-using Address = Umbraco.Commerce.Core.Models.Address;
 
 namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
 {
@@ -150,7 +148,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
         public void BuildLineItem_Should_Map_Sku_Quantity_Tax_Code_Unit_Price_And_Discount()
         {
             // execution
-            TaxLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", 3m, "20010", 9.99m, -2.5m);
+            TaxJarLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", 3m, "20010", 9.99m, -2.5m);
 
             // asserts
             item.Id.Should().Be("SKU-1");
@@ -164,7 +162,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
         public void BuildLineItem_Should_Send_A_Fractional_Quantity_As_One_Unit_At_The_Line_Total()
         {
             // execution
-            TaxLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", 1.5m, "20010", 10m, 0m);
+            TaxJarLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", 1.5m, "20010", 10m, 0m);
 
             // asserts
             item.Quantity.Should().Be(1);
@@ -175,7 +173,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
         public void BuildLineItem_Should_Not_Truncate_A_Fractional_Quantity_Below_One()
         {
             // execution
-            TaxLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", 0.25m, null, 8m, 0m);
+            TaxJarLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", 0.25m, null, 8m, 0m);
 
             // asserts
             (item.Quantity * item.UnitPrice).Should().Be(2m);
@@ -185,7 +183,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
         public void BuildLineItem_Should_Send_A_Commerce_Discount_As_A_Positive_TaxJar_Discount()
         {
             // execution
-            TaxLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", 2m, null, 10m, -4m);
+            TaxJarLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", 2m, null, 10m, -4m);
 
             // asserts
             item.Quantity.Should().Be(2);
@@ -197,7 +195,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
         public void BuildLineItem_Should_Add_A_Surcharge_To_The_Line_Price_Instead_Of_Sending_A_Negative_Discount()
         {
             // execution
-            TaxLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", 2m, null, 10m, 3m);
+            TaxJarLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", 2m, null, 10m, 3m);
 
             // asserts
             item.Quantity.Should().Be(1);
@@ -214,7 +212,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
         public void BuildLineItem_Should_Make_TaxJar_Tax_The_Order_Line_Total(decimal quantity, decimal unitPrice, decimal adjustment)
         {
             // execution
-            TaxLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", quantity, null, unitPrice, adjustment);
+            TaxJarLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", quantity, null, unitPrice, adjustment);
 
             // asserts
             ((item.Quantity * item.UnitPrice) - item.Discount).Should().Be((quantity * unitPrice) + adjustment);
@@ -225,7 +223,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
         public void BuildLineItem_Should_Leave_The_Tax_Code_Empty_When_There_Is_None()
         {
             // execution
-            TaxLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", 1m, null, 10m, 0m);
+            TaxJarLineItem item = TaxJarCalculation.BuildLineItem("SKU-1", 1m, null, 10m, 0m);
 
             // asserts
             item.ProductTaxCode.Should().BeNull();
@@ -237,14 +235,14 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar.UnitTests
             // preparation
             Address from = new("1 Warehouse Rd", null!, "Los Angeles", "CA", "US", "90001");
             Address to = new("2 Customer Ave", null!, "Beverly Hills", "CA", "US", "90210");
-            List<TaxLineItem> lines =
+            List<TaxJarLineItem> lines =
             [
                 TaxJarCalculation.BuildLineItem("SKU-1", 2m, "20010", 10m, -1m),
                 TaxJarCalculation.BuildLineItem("SKU-2", 1m, null, 5m, 0m),
             ];
 
             // execution
-            Tax request = TaxJarCalculation.BuildTaxRequest(from, to, 25m, 4.5m, lines);
+            TaxJarTaxRequest request = TaxJarCalculation.BuildTaxRequest(from, to, 25m, 4.5m, lines);
 
             // asserts
             request.FromStreet.Should().Be("1 Warehouse Rd");

@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Taxjar;
 using Umbraco.Commerce.Core.Models;
 using Umbraco.Commerce.Core.SalesTaxProviders;
-using Address = Umbraco.Commerce.Core.Models.Address;
 
 namespace Umbraco.Commerce.SalesTaxProviders.TaxJar
 {
@@ -71,7 +69,7 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar
         /// discounts and positive for surcharges, so <c>totalAdjustment</c> (the order line's total price adjustment)
         /// is negated into the discount, and a surcharge is added to the line's price instead.
         /// </summary>
-        public static TaxLineItem BuildLineItem(
+        public static TaxJarLineItem BuildLineItem(
             string sku,
             decimal quantity,
             string? productTaxCode,
@@ -103,12 +101,12 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar
             };
         }
 
-        public static Tax BuildTaxRequest(
+        public static TaxJarTaxRequest BuildTaxRequest(
             Address fromAddress,
             Address toAddress,
             decimal subtotal,
             decimal shipping,
-            List<TaxLineItem> lineItems)
+            List<TaxJarLineItem> lineItems)
             => new()
             {
                 // From Address
@@ -135,24 +133,33 @@ namespace Umbraco.Commerce.SalesTaxProviders.TaxJar
                 LineItems = lineItems,
             };
 
-        public static SalesTaxCalculationResult MapResponse(TaxResponseAttributes taxResponse, Guid currencyId)
-            => new(new Amount(taxResponse.AmountToCollect, currencyId))
+        /// <summary>
+        /// Maps TaxJar's tax object to a result. A response without jurisdictions or a breakdown (TaxJar's
+        /// "no nexus" answer) gives the tax amount with empty jurisdictions and zero breakdown lines.
+        /// </summary>
+        public static SalesTaxCalculationResult MapResponse(TaxJarTax taxResponse, Guid currencyId)
+        {
+            TaxJarJurisdictions? jurisdictions = taxResponse.Jurisdictions;
+            TaxJarBreakdown breakdown = taxResponse.Breakdown ?? new TaxJarBreakdown();
+
+            return new SalesTaxCalculationResult(new Amount(taxResponse.AmountToCollect, currencyId))
             {
                 Jurisdictions = new Dictionary<string, string>
                 {
-                    { "city", taxResponse.Jurisdictions.City },
-                    { "county", taxResponse.Jurisdictions.County },
-                    { "state", taxResponse.Jurisdictions.State },
-                    { "country", taxResponse.Jurisdictions.Country },
+                    { "city", jurisdictions?.City ?? string.Empty },
+                    { "county", jurisdictions?.County ?? string.Empty },
+                    { "state", jurisdictions?.State ?? string.Empty },
+                    { "country", jurisdictions?.Country ?? string.Empty },
                 },
                 Breakdown = new[]
                 {
-                    new SalesTaxBreakdown(new Amount(taxResponse.Breakdown.CityTaxCollectable, currencyId), "city"),
-                    new SalesTaxBreakdown(new Amount(taxResponse.Breakdown.CountyTaxCollectable, currencyId), "county"),
-                    new SalesTaxBreakdown(new Amount(taxResponse.Breakdown.StateTaxCollectable, currencyId), "state"),
-                    new SalesTaxBreakdown(new Amount(taxResponse.Breakdown.CountryTaxCollectable, currencyId), "country"),
-                    new SalesTaxBreakdown(new Amount(taxResponse.Breakdown.SpecialDistrictTaxCollectable, currencyId), "special_district"),
+                    new SalesTaxBreakdown(new Amount(breakdown.CityTaxCollectable, currencyId), "city"),
+                    new SalesTaxBreakdown(new Amount(breakdown.CountyTaxCollectable, currencyId), "county"),
+                    new SalesTaxBreakdown(new Amount(breakdown.StateTaxCollectable, currencyId), "state"),
+                    new SalesTaxBreakdown(new Amount(breakdown.CountryTaxCollectable, currencyId), "country"),
+                    new SalesTaxBreakdown(new Amount(breakdown.SpecialDistrictTaxCollectable, currencyId), "special_district"),
                 },
             };
+        }
     }
 }
